@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이웃공유 — 베타 테스트 플랜</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #FAFAF8;
+    --surface: #FFFFFF;
+    --surface2: #F4F3EF;
+    --border: #E8E6E0;
+    --border2: #D3D1C7;
+    --text1: #1A1917;
+    --text2: #5F5E5A;
+    --text3: #888780;
+    --blue: #185FA5;
+    --blue-light: #E6F1FB;
+    --blue-mid: #B5D4F4;
+    --teal: #0F6E56;
+    --teal-light: #EAF3DE;
+    --amber: #854F0B;
+    --amber-light: #FAEEDA;
+    --coral: #993C1D;
+    --coral-light: #FAECE7;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+  }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text1);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* TOP NAV */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    height: 56px;
+  }
+  .topbar-logo {
+    display: flex; align-items: center; gap: 10px; text-decoration: none;
+  }
+  .logo-icon {
+    width: 32px; height: 32px; background: var(--blue); border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; color: #fff; font-weight: 600;
+  }
+  .logo-name { font-size: 15px; font-weight: 600; color: var(--text1); }
+  .logo-beta { font-size: 10px; background: var(--blue-light); color: var(--blue); padding: 2px 8px; border-radius: 99px; font-weight: 500; margin-left: 2px; }
+  .topbar-nav { display: flex; gap: 2px; margin-left: auto; flex-wrap: wrap; }
+  .topbar-btn {
+    padding: 6px 14px; border-radius: 8px; border: none; background: transparent;
+    color: var(--text2); font-size: 13px; font-family: inherit; cursor: pointer;
+    transition: background 0.15s, color 0.15s; font-weight: 400;
+  }
+  .topbar-btn:hover { background: var(--surface2); color: var(--text1); }
+  .topbar-btn.active { background: var(--blue); color: #fff; font-weight: 500; }
+
+  /* LAYOUT */
+  .page { display: none; animation: fadeIn 0.2s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .container { max-width: 900px; margin: 0 auto; padding: 32px 24px; }
+  .page-header { margin-bottom: 28px; }
+  .page-eyebrow { font-size: 11px; font-weight: 600; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+  .page-title { font-size: 22px; font-weight: 600; color: var(--text1); margin-bottom: 6px; }
+  .page-desc { font-size: 14px; color: var(--text2); line-height: 1.7; }
+
+  /* CARDS */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px 22px; }
+  .card + .card { margin-top: 12px; }
+
+  /* GRID */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+
+  /* SECTION DIVIDER */
+  .sec-divider { height: 1px; background: var(--border); margin: 28px 0; }
+  .sec-label { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+
+  /* PHONE MOCKUP */
+  .phone-wrap { display: flex; justify-content: center; }
+  .phone {
+    width: 270px; background: var(--surface); border: 2px solid var(--border2);
+    border-radius: 36px; padding: 12px; box-shadow: var(--shadow);
+  }
+  .phone-notch { width: 72px; height: 9px; background: var(--border2); border-radius: 99px; margin: 0 auto 10px; }
+  .phone-screen { background: #F8F7F4; border-radius: 26px; overflow: hidden; min-height: 460px; }
+  .ph-status { display: flex; justify-content: space-between; padding: 8px 14px 4px; font-size: 10px; color: #aaa; }
+  .ph-header {
+    background: #fff; padding: 12px 14px 10px; border-bottom: 0.5px solid #ECEAE4;
+    display: flex; align-items: center; gap: 9px;
+  }
+  .ph-logo { width: 26px; height: 26px; background: var(--blue); border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #fff; font-weight: 600; }
+  .ph-title { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+  .ph-sub { font-size: 10px; color: #999; }
+  .ph-badge { font-size: 10px; background: var(--blue-light); color: var(--blue); padding: 2px 7px; border-radius: 99px; margin-left: auto; }
+
+  .ph-search { margin: 8px 10px; background: #fff; border: 0.5px solid #E8E6E0; border-radius: 9px; padding: 8px 11px; font-size: 12px; color: #ccc; display: flex; align-items: center; gap: 7px; }
+  .ph-cats { display: flex; gap: 5px; padding: 0 10px 6px; overflow-x: auto; scrollbar-width: none; }
+  .ph-cat { flex-shrink: 0; padding: 4px 10px; border-radius: 99px; border: 0.5px solid #E8E6E0; background: #fff; font-size: 11px; color: #666; }
+  .ph-cat.sel { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+  .ph-item { background: #fff; border-radius: 10px; margin: 6px 10px; padding: 10px; border: 0.5px solid #ECEAE4; }
+  .ph-img { width: 100%; height: 62px; border-radius: 7px; margin-bottom: 7px; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+  .ph-img-blue { background: linear-gradient(135deg, #E6F1FB, #B5D4F4); }
+  .ph-img-green { background: linear-gradient(135deg, #EAF3DE, #C0DD97); }
+  .ph-iname { font-size: 12px; font-weight: 600; color: #1a1a1a; }
+  .ph-imeta { display: flex; align-items: center; gap: 5px; margin-top: 3px; }
+  .ph-price { font-size: 11px; color: var(--blue); font-weight: 500; }
+  .ph-dot { width: 3px; height: 3px; border-radius: 50%; background: #ccc; }
+  .ph-dist { font-size: 10px; color: #aaa; }
+  .ph-chip { font-size: 9px; padding: 2px 6px; border-radius: 99px; border: 0.5px solid; margin-left: auto; }
+  .ph-chip-g { background: #EAF3DE; color: #3B6D11; border-color: #C0DD97; }
+  .ph-chip-a { background: #FAEEDA; color: #854F0B; border-color: #FAC775; }
+  .ph-chip-b { background: #E6F1FB; color: #0C447C; border-color: #B5D4F4; }
+  .ph-bnav { display: flex; background: #fff; border-top: 0.5px solid #E8E6E0; padding: 7px 0 3px; }
+  .ph-bitem { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 9px; color: #bbb; }
+  .ph-bitem.act { color: var(--blue); }
+  .ph-bicon { font-size: 15px; }
+  .ph-btn { margin: 8px 10px 0; background: var(--blue); color: #fff; border: none; border-radius: 9px; width: calc(100% - 20px); padding: 10px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .ph-btn-out { margin: 5px 10px; background: transparent; color: var(--blue); border: 0.5px solid var(--blue); border-radius: 9px; width: calc(100% - 20px); padding: 10px; font-size: 12px; cursor: pointer; font-family: inherit; }
+
+  .screen { display: none; }
+  .screen.visible { display: block; }
+  .scr-sel-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .scr-sel-btn {
+    padding: 7px 13px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); font-size: 12px; color: var(--text2); cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .scr-sel-btn:hover { background: var(--surface2); }
+  .scr-sel-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+  /* FLOW STEPS */
+  .flow-list { display: flex; flex-direction: column; gap: 10px; }
+  .flow-item { display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+  .flow-num { width: 30px; height: 30px; border-radius: 50%; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .flow-title { font-size: 14px; font-weight: 600; color: var(--text1); margin-bottom: 3px; }
+  .flow-desc { font-size: 13px; color: var(--text2); line-height: 1.6; }
+  .flow-arrow { text-align: center; color: var(--text3); font-size: 18px; padding: 2px 0; }
+
+  /* KPI */
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  @media (max-width: 640px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi-card { background: var(--surface2); border-radius: var(--radius-md); padding: 14px 16px; }
+  .kpi-label { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+  .kpi-val { font-size: 26px; font-weight: 600; color: var(--text1); line-height: 1.1; }
+  .kpi-target { font-size: 11px; color: var(--text3); margin-top: 3px; }
+  .kpi-bar { height: 5px; background: var(--border2); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+  .kpi-fill { height: 100%; border-radius: 3px; }
+
+  .risk-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .risk-label { font-size: 13px; color: var(--text1); width: 110px; flex-shrink: 0; }
+  .risk-track { flex: 1; height: 7px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .risk-fill { height: 100%; border-radius: 4px; }
+  .risk-val { font-size: 12px; color: var(--text2); width: 36px; text-align: right; }
+
+  /* EXPERIMENTS */
+  .exp-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; margin-bottom: 12px; }
+  .exp-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .exp-tag { font-size: 11px; padding: 3px 10px; border-radius: 6px; font-weight: 600; }
+  .tag-a { background: var(--teal-light); color: var(--teal); }
+  .tag-b { background: var(--amber-light); color: var(--amber); }
+  .tag-c { background: var(--blue-light); color: var(--blue); }
+  .exp-title { font-size: 15px; font-weight: 600; color: var(--text1); }
+  .exp-body { font-size: 13px; color: var(--text2); line-height: 1.75; }
+  .exp-metrics { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+  .exp-pill { font-size: 11px; background: var(--surface2); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; color: var(--text2); }
+
+  /* TIMELINE */
+  .tl { display: flex; flex-direction: column; gap: 0; }
+  .tl-item { display: flex; gap: 16px; }
+  .tl-side { display: flex; flex-direction: column; align-items: center; }
+  .tl-dot { width: 13px; height: 13px; border-radius: 50%; background: var(--blue); flex-shrink: 0; margin-top: 4px; }
+  .tl-dot-gray { background: var(--border2); }
+  .tl-line { width: 2px; flex: 1; background: var(--border); margin: 4px 0; min-height: 24px; }
+  .tl-body { flex: 1; padding-bottom: 24px; }
+  .tl-week { font-size: 11px; color: var(--text3); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 4px; }
+  .tl-title { font-size: 14px; font-weight: 600; color: var(--text1); margin-bottom: 4px; }
+  .tl-tasks { font-size: 13px; color: var(--text2); line-height: 1.7; }
+
+  /* INFO BOX */
+  .info-box { background: var(--surface2); border-radius: var(--radius-md); padding: 14px 16px; }
+  .info-box-title { font-size: 13px; font-weight: 600; color: var(--text1); margin-bottom: 4px; }
+  .info-box-body { font-size: 12px; color: var(--text2); line-height: 1.65; }
+
+  /* CHIPS */
+  .chip { display: inline-block; font-size: 11px; padding: 3px 9px; border-radius: 99px; border: 1px solid; }
+  .chip-b { background: var(--blue-light); color: var(--blue); border-color: var(--blue-mid); }
+  .chip-g { background: var(--teal-light); color: var(--teal); border-color: #9FE1CB; }
+  .chip-a { background: var(--amber-light); color: var(--amber); border-color: #FAC775; }
+
+  /* APMT CHIPS */
+  .apmt-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .apmt-chip { font-size: 12px; padding: 5px 13px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text2); }
+
+  /* PURCHASE CTA */
+  .purchase-cta {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--teal) 100%);
+    border-radius: var(--radius-md); padding: 14px 16px; color: #fff; margin-top: 10px;
+  }
+  .purchase-cta-eye { font-size: 11px; opacity: 0.75; margin-bottom: 4px; }
+  .purchase-cta-title { font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+  .purchase-cta-btn {
+    background: rgba(255,255,255,0.2); border-radius: 7px; padding: 7px 12px;
+    font-size: 12px; text-align: center; cursor: pointer; display: inline-block;
+    border: 1px solid rgba(255,255,255,0.3); color: #fff;
+  }
+
+  /* BOTTOM FOOTER */
+  footer { text-align: center; padding: 32px 24px; font-size: 12px; color: var(--text3); border-top: 1px solid var(--border); margin-top: 48px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="topbar-logo" href="#">
+    <div class="logo-icon">이웃</div>
+    <span class="logo-name">이웃공유</span>
+    <span class="logo-beta">BETA PLAN</span>
+  </a>
+  <nav class="topbar-nav">
+    <button class="topbar-btn active" onclick="switchPage('ux', this)">UX 프로토타입</button>
+    <button class="topbar-btn" onclick="switchPage('flow', this)">서비스 플로우</button>
+    <button class="topbar-btn" onclick="switchPage('kpi', this)">KPI 대시보드</button>
+    <button class="topbar-btn" onclick="switchPage('exp', this)">실험 설계</button>
+    <button class="topbar-btn" onclick="switchPage('timeline', this)">베타 일정</button>
+  </nav>
+</header>
+
+<!-- ===== UX 프로토타입 ===== -->
+<div id="page-ux" class="page active">
+  <div class="container">
+    <div class="page-header">
+      <div class="page-eyebrow">UX Prototype</div>
+      <div class="page-title">모바일 앱 화면 프로토타입</div>
+      <div class="page-desc">아래 버튼으로 화면을 전환해가며 전체 사용자 여정을 확인하세요. 입주민 인증 기반 비대면 공유 서비스의 핵심 플로우를 담았습니다.</div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 300px; gap: 28px; align-items: start;">
+      <div>
+        <div class="sec-label">화면 선택</div>
+        <div class="scr-sel-btns">
+          <button class="scr-sel-btn active" onclick="showScreen('home', this)">① 홈 — 물건 검색</button>
+          <button class="scr-sel-btn" onclick="showScreen('detail', this)">② 물건 상세 / 예약</button>
+          <button class="scr-sel-btn" onclick="showScreen('return', this)">③ 반납 사진 인증</button>
+          <button class="scr-sel-btn" onclick="showScreen('review', this)">④ 후기 & 구매 연결</button>
+          <button class="scr-sel-btn" onclick="showScreen('listitem', this)">⑤ 물건 등록</button>
+        </div>
+
+        <div class="card" style="margin-bottom: 12px;">
+          <div class="info-box-title" style="margin-bottom: 8px;">핵심 설계 원칙</div>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; gap: 10px; align-items: flex-start;">
+              <span style="font-size: 18px;">🔐</span>
+              <div><div style="font-size: 13px; font-weight: 600; color: var(--text1);">입주민 인증</div><div style="font-size: 12px; color: var(--text2);">관리사무소 연동으로 검증된 이웃 간 거래 — 신뢰 기반 확보</div></div>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: flex-start;">
+              <span style="font-size: 18px;">📦</span>
+              <div><div style="font-size: 13px; font-weight: 600; color: var(--text1);">비대면 인수인계</div><div style="font-size: 12px; color: var(--text2);">문고리 거래 · 무인 택배함 · 관리사무소 중 선택</div></div>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: flex-start;">
+              <span style="font-size: 18px;">📷</span>
+              <div><div style="font-size: 13px; font-weight: 600; color: var(--text1);">사진 인증 + 보험</div><div style="font-size: 12px; color: var(--text2);">쏘카 방식 반납 사진 업로드 + 삼성화재 파손보험 자동 연동</div></div>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: flex-start;">
+              <span style="font-size: 18px;">🛒</span>
+              <div><div style="font-size: 13px; font-weight: 600; color: var(--text1);">구매 전환 BM</div><div style="font-size: 12px; color: var(--text2);">"써보니 어때요? 구매하러 가볼까요?" 체험 → 구매 전환 마케팅</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <div class="info-box-title">베타 물건 카테고리 (손상 리스크 최소화)</div>
+          <div class="info-box-body" style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 7px;">
+            <span class="chip chip-b">🔨 공구 (드릴·사다리)</span>
+            <span class="chip chip-g">⛺ 캠핑 소품 (버너·랜턴·코펠)</span>
+            <span class="chip chip-a">👶 육아 소품 (유아 체중계)</span>
+            <span class="chip chip-b">🍳 주방 도구</span>
+            <span style="font-size: 11px; color: var(--text3); display: flex; align-items: center; gap: 4px;">고가 장비(텐트·카약)는 2차 베타 이연</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHONE -->
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="ph-status"><span>9:41</span><span>●●●</span></div>
+
+            <!-- 홈 -->
+            <div id="screen-home" class="screen visible">
+              <div class="ph-header">
+                <div class="ph-logo">이웃</div>
+                <div><div class="ph-title">이웃공유</div><div class="ph-sub">102동 입주민 인증</div></div>
+                <div class="ph-badge">베타</div>
+              </div>
+              <div class="ph-search"><span style="font-size:12px;color:#bbb;">🔍</span><span>물건 검색...</span></div>
+              <div class="ph-cats">
+                <div class="ph-cat sel">전체</div>
+                <div class="ph-cat">공구</div>
+                <div class="ph-cat">캠핑</div>
+                <div class="ph-cat">육아</div>
+                <div class="ph-cat">주방</div>
+              </div>
+              <div class="ph-item">
+                <div class="ph-img ph-img-blue">🔨</div>
+                <div style="display:flex;align-items:center;gap:5px;">
+                  <div class="ph-iname">전동드릴 세트</div>
+                  <div class="ph-chip ph-chip-g">즉시 가능</div>
+                </div>
+                <div class="ph-imeta">
+                  <div class="ph-price">무료 · 3일</div>
+                  <div class="ph-dot"></div>
+                  <div class="ph-dist">101동 · 50m</div>
+                </div>
+              </div>
+              <div class="ph-item">
+                <div class="ph-img ph-img-green">⛺</div>
+                <div style="display:flex;align-items:center;gap:5px;">
+                  <div class="ph-iname">캠핑 텐트 (4인)</div>
+                  <div class="ph-chip ph-chip-a">예약중</div>
+                </div>
+                <div class="ph-imeta">
+                  <div class="ph-price">2,000원 · 1박</div>
+                  <div class="ph-dot"></div>
+                  <div class="ph-dist">103동 · 120m</div>
+                </div>
+              </div>
+              <div class="ph-bnav">
+                <div class="ph-bitem act"><div class="ph-bicon">🏠</div>홈</div>
+                <div class="ph-bitem"><div class="ph-bicon">🔍</div>검색</div>
+                <div class="ph-bitem"><div class="ph-bicon">➕</div>등록</div>
+                <div class="ph-bitem"><div class="ph-bicon">📦</div>내 대여</div>
+                <div class="ph-bitem"><div class="ph-bicon">👤</div>프로필</div>
+              </div>
+            </div>
+
+            <!-- 상세 -->
+            <div id="screen-detail" class="screen">
+              <div class="ph-header">
+                <span style="font-size:15px;cursor:pointer;">←</span>
+                <div style="flex:1;"><div class="ph-title">물건 상세</div></div>
+              </div>
+              <div style="height:80px;background:linear-gradient(135deg,#E6F1FB,#B5D4F4);display:flex;align-items:center;justify-content:center;font-size:38px;">🔨</div>
+              <div style="padding:10px 13px;">
+                <div style="font-size:14px;font-weight:600;color:#1a1a1a;">전동드릴 세트</div>
+                <div style="font-size:11px;color:#999;margin:2px 0 7px;">101동 김○○ · ⭐ 4.9 (12회 대여)</div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
+                  <span class="ph-chip ph-chip-g">즉시 대여</span>
+                  <span class="ph-chip ph-chip-b">입주민 인증</span>
+                  <span class="ph-chip ph-chip-b">보험 적용</span>
+                </div>
+                <div style="font-size:11px;color:#555;line-height:1.6;margin-bottom:8px;">마키타 18V 드릴. 비트 세트 포함. 문고리 또는 무인 택배함 B-07로 인수 가능합니다.</div>
+                <div style="background:#E6F1FB;border-radius:7px;padding:8px 10px;font-size:10px;color:#0C447C;margin-bottom:8px;">
+                  📸 반납 시 사진 인증 필수 · 삼성화재 파손보험 적용
+                </div>
+              </div>
+              <button class="ph-btn">대여 신청하기</button>
+              <button class="ph-btn-out">대여자에게 문의</button>
+              <div class="ph-bnav" style="margin-top:6px;">
+                <div class="ph-bitem"><div class="ph-bicon">🏠</div>홈</div>
+                <div class="ph-bitem"><div class="ph-bicon">🔍</div>검색</div>
+                <div class="ph-bitem"><div class="ph-bicon">➕</div>등록</div>
+                <div class="ph-bitem act"><div class="ph-bicon">📦</div>내 대여</div>
+                <div class="ph-bitem"><div class="ph-bicon">👤</div>프로필</div>
+              </div>
+            </div>
+
+            <!-- 반납 인증 -->
+            <div id="screen-return" class="screen">
+              <div class="ph-header">
+                <span style="font-size:15px;">←</span>
+                <div style="flex:1;"><div class="ph-title">반납 인증</div></div>
+              </div>
+              <div style="padding:10px 12px;">
+                <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-bottom:8px;">반납 전 상태를 사진으로 확인해 주세요</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;">
+                  <div style="background:#E6F1FB;border-radius:9px;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;gap:3px;">
+                    <span>📷</span><span style="font-size:9px;color:#185FA5;">전면 사진</span>
+                  </div>
+                  <div style="background:#E6F1FB;border-radius:9px;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;gap:3px;">
+                    <span>📷</span><span style="font-size:9px;color:#185FA5;">측면 사진</span>
+                  </div>
+                  <div style="background:#EAF3DE;border-radius:9px;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;gap:3px;border:1.5px solid #C0DD97;">
+                    <span>✅</span><span style="font-size:9px;color:#3B6D11;">전면 완료</span>
+                  </div>
+                  <div style="background:#F8F7F4;border-radius:9px;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;gap:3px;">
+                    <span>📷</span><span style="font-size:9px;color:#aaa;">추가 사진</span>
+                  </div>
+                </div>
+                <div style="background:#FAEEDA;border-radius:7px;padding:8px 10px;font-size:10px;color:#854F0B;margin-bottom:10px;">
+                  ⚠ 파손 발견 시 즉시 사진 추가 후 앱 내 신고 — 삼성화재 자동 접수
+                </div>
+                <div style="font-size:11px;color:#555;margin-bottom:5px;">반납 방법 선택</div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;">
+                  <span class="ph-chip ph-chip-b" style="cursor:pointer;">문고리 거래</span>
+                  <span class="ph-chip ph-chip-b" style="cursor:pointer;">무인 택배함</span>
+                  <span class="ph-chip ph-chip-g" style="cursor:pointer;">관리사무소</span>
+                </div>
+              </div>
+              <button class="ph-btn">반납 완료 제출</button>
+            </div>
+
+            <!-- 후기 -->
+            <div id="screen-review" class="screen">
+              <div class="ph-header">
+                <span style="font-size:15px;">←</span>
+                <div style="flex:1;"><div class="ph-title">대여 후기</div></div>
+              </div>
+              <div style="padding:12px 13px;">
+                <div style="text-align:center;margin-bottom:12px;">
+                  <div style="font-size:26px;margin-bottom:5px;">⭐⭐⭐⭐⭐</div>
+                  <div style="font-size:12px;font-weight:600;color:#1a1a1a;">전동드릴 대여 어떠셨나요?</div>
+                  <div style="font-size:10px;color:#999;margin-top:2px;">솔직한 후기가 이웃에게 큰 도움이 돼요</div>
+                </div>
+                <div style="background:#fff;border-radius:9px;border:0.5px solid #E8E6E0;padding:9px;font-size:11px;color:#ccc;min-height:56px;margin-bottom:10px;">
+                  사용 소감을 남겨주세요...
+                </div>
+                <div style="background:linear-gradient(135deg,#185FA5,#0F6E56);border-radius:10px;padding:12px 13px;color:#fff;">
+                  <div style="font-size:10px;opacity:0.8;margin-bottom:3px;">💡 써보니 마음에 드셨나요?</div>
+                  <div style="font-size:12px;font-weight:600;margin-bottom:7px;">마키타 DHP484Z 정가 대비 18% 할인 중</div>
+                  <div style="background:rgba(255,255,255,0.2);border-radius:7px;padding:6px 10px;font-size:10px;text-align:center;cursor:pointer;border:1px solid rgba(255,255,255,0.3);">
+                    구매하러 가보기 →
+                  </div>
+                </div>
+              </div>
+              <button class="ph-btn" style="margin-top:8px;">후기 제출</button>
+            </div>
+
+            <!-- 물건 등록 -->
+            <div id="screen-listitem" class="screen">
+              <div class="ph-header">
+                <span style="font-size:15px;">←</span>
+                <div style="flex:1;"><div class="ph-title">물건 등록</div></div>
+              </div>
+              <div style="padding:10px 12px;">
+                <div style="background:#F0F6FD;border-radius:9px;height:64px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:11px;color:#185FA5;margin-bottom:10px;border:1.5px dashed #B5D4F4;cursor:pointer;">
+                  <span style="font-size:18px;">📷</span> 사진 추가
+                </div>
+                <div style="margin-bottom:8px;">
+                  <div style="font-size:10px;color:#999;margin-bottom:3px;">물건 이름</div>
+                  <div style="background:#fff;border:0.5px solid #E0DEDA;border-radius:7px;padding:8px 10px;font-size:11px;color:#ccc;">ex) 전동드릴, 캠핑 버너...</div>
+                </div>
+                <div style="margin-bottom:8px;">
+                  <div style="font-size:10px;color:#999;margin-bottom:3px;">카테고리</div>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    <span class="ph-chip ph-chip-b" style="cursor:pointer;">공구</span>
+                    <span class="ph-chip" style="border:0.5px solid #E8E6E0;cursor:pointer;">캠핑</span>
+                    <span class="ph-chip" style="border:0.5px solid #E8E6E0;cursor:pointer;">육아</span>
+                    <span class="ph-chip" style="border:0.5px solid #E8E6E0;cursor:pointer;">주방</span>
+                  </div>
+                </div>
+                <div style="margin-bottom:8px;">
+                  <div style="font-size:10px;color:#999;margin-bottom:3px;">대여 가격</div>
+                  <div style="display:flex;gap:5px;">
+                    <span class="ph-chip ph-chip-g" style="cursor:pointer;">무료</span>
+                    <span class="ph-chip" style="border:0.5px solid #E8E6E0;cursor:pointer;">직접 설정</span>
+                  </div>
+                </div>
+                <div style="background:#E6F1FB;border-radius:7px;padding:8px 10px;font-size:10px;color:#0C447C;">
+                  등록 후 입주민 관리자 검토 완료 시 게시 (12시간 내)
+                </div>
+              </div>
+              <button class="ph-btn" style="margin-top:6px;">등록하기</button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 서비스 플로우 ===== -->
+<div id="page-flow" class="page">
+  <div class="container">
+    <div class="page-header">
+      <div class="page-eyebrow">Service Flow</div>
+      <div class="page-title">서비스 핵심 플로우</div>
+      <div class="page-desc">대여 요청부터 반납 인증, 구매 연결까지 전체 사용자 여정 5단계</div>
+    </div>
+    <div class="flow-list">
+      <div class="flow-item">
+        <div class="flow-num">1</div>
+        <div>
+          <div class="flow-title">입주민 인증</div>
+          <div class="flow-desc">관리사무소 연동 또는 초대 코드로 아파트 단지 인증 — 검증된 이웃 간 거래 신뢰 기반 확보. 입주민 인증 배지 부여.</div>
+        </div>
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-item">
+        <div class="flow-num">2</div>
+        <div>
+          <div class="flow-title">물건 검색 & 대여 신청</div>
+          <div class="flow-desc">카테고리 · 거리 · 즉시 가능 여부로 필터 → 원하는 물건 선택 후 대여 기간 설정 및 신청. 대여자가 승인하면 인수 방법 협의.</div>
+        </div>
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-item">
+        <div class="flow-num">3</div>
+        <div>
+          <div class="flow-title">비대면 인수인계</div>
+          <div class="flow-desc">문고리 거래 · 무인 택배함 · 관리사무소 중 선택 — QR 코드로 인수 확인 처리. 직접 대면 없이 안전하게 전달.</div>
+        </div>
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-item">
+        <div class="flow-num">4</div>
+        <div>
+          <div class="flow-title">반납 & 사진 인증</div>
+          <div class="flow-desc">쏘카 방식 — 반납 전 물건 상태 사진 업로드 의무화. 파손 발견 시 삼성화재 보험 자동 접수. 분쟁 최소화.</div>
+        </div>
+      </div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-item">
+        <div class="flow-num">5</div>
+        <div>
+          <div class="flow-title">후기 & 구매 전환</div>
+          <div class="flow-desc">"써보니 어때요?" → 만족 시 제휴 커머스 연결. 체험 후 구매 전환 BM 실험. 수수료 수익 모델 검증.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-divider"></div>
+    <div class="sec-label">베타 대상 아파트 (3~5개 단지)</div>
+    <div class="apmt-row" style="margin-bottom: 20px;">
+      <div class="apmt-chip">A단지 — 1,200세대 대단지</div>
+      <div class="apmt-chip">B단지 — 500세대 중형</div>
+      <div class="apmt-chip">C단지 — 신축 커뮤니티 활성</div>
+      <div class="apmt-chip">D단지 — 재개발 예정 테스트</div>
+    </div>
+
+    <div class="grid2">
+      <div class="info-box">
+        <div class="info-box-title">보험 파트너십 — 삼성화재</div>
+        <div class="info-box-body">물건 파손 · 분실 시 앱 내 사진 인증 데이터를 기반으로 자동 접수. 대여자·차용자 모두 보호.</div>
+      </div>
+      <div class="info-box">
+        <div class="info-box-title">비즈니스 모델 확장</div>
+        <div class="info-box-body">① 플랫폼 수수료 ② 구매 전환 제휴 커미션 ③ 보험 제휴 수익 ④ 커뮤니티 광고 등 멀티 수익 구조 설계 가능</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== KPI ===== -->
+<div id="page-kpi" class="page">
+  <div class="container">
+    <div class="page-header">
+      <div class="page-eyebrow">KPI Dashboard</div>
+      <div class="page-title">베타 KPI 대시보드</div>
+      <div class="page-desc">8주 베타 기간 핵심 지표 및 목표값. Go/No-Go 판단 기준을 3개 핵심 지표로 설정.</div>
+    </div>
+
+    <div class="sec-label">1차 지표 — 공급·수요 건전성</div>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">누적 대여 건수</div>
+        <div class="kpi-val">143</div>
+        <div class="kpi-target">목표: 200건 / 8주 (달성률 71.5%)</div>
+        <div class="kpi-bar"><div class="kpi-fill" style="width:71.5%;background:#185FA5;"></div></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">활성 등록 물건 수</div>
+        <div class="kpi-val">67개</div>
+        <div class="kpi-target">목표: 100개 이상 (달성률 67%)</div>
+        <div class="kpi-bar"><div class="kpi-fill" style="width:67%;background:#0F6E56;"></div></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">회원당 재이용률 ★ Go/No-Go</div>
+        <div class="kpi-val">38%</div>
+        <div class="kpi-target">목표: 40% 이상 (달성률 95%)</div>
+        <div class="kpi-bar"><div class="kpi-fill" style="width:95%;background:#BA7517;"></div></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">평균 대여 응답 시간</div>
+        <div class="kpi-val">2.4h</div>
+        <div class="kpi-target">목표: 3시간 이내 (달성)</div>
+        <div class="kpi-bar"><div class="kpi-fill" style="width:80%;background:#993C1D;"></div></div>
+      </div>
+    </div>
+
+    <div class="sec-divider"></div>
+    <div class="sec-label">2차 지표 — 안전·신뢰</div>
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="risk-row">
+        <div class="risk-label">파손 신고율 ★ Go/No-Go</div>
+        <div class="risk-track"><div class="risk-fill" style="width:4%;background:#185FA5;"></div></div>
+        <div class="risk-val" style="color:#3B6D11;font-weight:600;">4%</div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-label">사진 인증 완료율</div>
+        <div class="risk-track"><div class="risk-fill" style="width:91%;background:#0F6E56;"></div></div>
+        <div class="risk-val">91%</div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-label">분쟁 처리 건수</div>
+        <div class="risk-track"><div class="risk-fill" style="width:2%;background:#BA7517;"></div></div>
+        <div class="risk-val">2건</div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-label">입주민 인증률</div>
+        <div class="risk-track"><div class="risk-fill" style="width:88%;background:#3B6D11;"></div></div>
+        <div class="risk-val">88%</div>
+      </div>
+    </div>
+
+    <div class="sec-label">3차 지표 — 비즈니스 확장성</div>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">구매 전환 클릭율 (CTR)</div>
+        <div class="kpi-val">12%</div>
+        <div class="kpi-target">목표: 10% 이상 → 초과 달성</div>
+        <div class="kpi-bar"><div class="kpi-fill" style="width:100%;background:#185FA5;"></div></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">NPS (순추천지수) ★ Go/No-Go</div>
+        <div class="kpi-val">+52</div>
+        <div class="kpi-target">목표: +40 이상 → 초과 달성</div>
+        <div class="kpi-bar"><div class="kpi-fill" style="width:100%;background:#0F6E56;"></div></div>
+      </div>
+    </div>
+
+    <div class="sec-divider"></div>
+    <div class="info-box">
+      <div class="info-box-title">★ Go/No-Go 판단 기준 (3가지 동시 달성 시 정식 확장)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px 14px;font-size:13px;color:var(--text1);">재이용률 <b>40% 이상</b></div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px 14px;font-size:13px;color:var(--text1);">파손률 <b>5% 이하</b></div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px 14px;font-size:13px;color:var(--text1);">NPS <b>+40 이상</b></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 실험 설계 ===== -->
+<div id="page-exp" class="page">
+  <div class="container">
+    <div class="page-header">
+      <div class="page-eyebrow">Experiment Design</div>
+      <div class="page-title">베타 실험 설계</div>
+      <div class="page-desc">핵심 가설 검증을 위한 3가지 실험 — 각 단지별 병렬 운영으로 빠른 학습 확보</div>
+    </div>
+
+    <div class="exp-card">
+      <div class="exp-head">
+        <div class="exp-tag tag-a">실험 A</div>
+        <div class="exp-title">무료 vs 유료 대여 모델</div>
+      </div>
+      <div class="exp-body">
+        <b>가설:</b> 소액 요금(500~2,000원)이 붙어도 대여 건수는 무료 대비 80% 이상 유지되며, 등록자 만족도는 오히려 상승한다.<br><br>
+        <b>설계:</b> A단지(무료) vs B단지(유료 · 소액). 8주간 대여 건수 · 재이용률 · 물건 등록 수 비교. 통계적 유의성 검증 (p &lt; 0.05).<br><br>
+        <b>성공 기준:</b> 유료 단지 대여 건수 ≥ 무료 단지 × 0.8 이고 등록자 만족도 점수 ≥ 4.0
+      </div>
+      <div class="exp-metrics">
+        <div class="exp-pill">대여 건수</div>
+        <div class="exp-pill">재이용률</div>
+        <div class="exp-pill">물건 등록 수</div>
+        <div class="exp-pill">등록자 만족도 (5점)</div>
+      </div>
+    </div>
+
+    <div class="exp-card">
+      <div class="exp-head">
+        <div class="exp-tag tag-b">실험 B</div>
+        <div class="exp-title">구매 전환 배너 노출 타이밍</div>
+      </div>
+      <div class="exp-body">
+        <b>가설:</b> 반납 직후 후기 작성 단계에 구매 배너를 노출할 때 CTR이 대여 중 노출보다 2배 이상 높다.<br><br>
+        <b>설계:</b> 대여 중 노출(Control) vs 반납·후기 단계 노출(Test). 캠핑 장비 카테고리 집중 실험. 각 그룹 최소 50건 확보 후 분석.<br><br>
+        <b>성공 기준:</b> Test 그룹 CTR ≥ Control × 2.0 이고 후기 완료율 하락 없음
+      </div>
+      <div class="exp-metrics">
+        <div class="exp-pill">구매 배너 CTR</div>
+        <div class="exp-pill">실제 구매 전환율</div>
+        <div class="exp-pill">후기 완료율</div>
+        <div class="exp-pill">세션 이탈율</div>
+      </div>
+    </div>
+
+    <div class="exp-card">
+      <div class="exp-head">
+        <div class="exp-tag tag-c">실험 C</div>
+        <div class="exp-title">인수 방식 — 비대면 UX 최적화</div>
+      </div>
+      <div class="exp-body">
+        <b>가설:</b> 무인 택배함 배정 자동화(QR 코드)가 문고리 거래 자율 협의 대비 인수 완료율 15%p 이상 높이고, 분쟁 건수를 절반으로 줄인다.<br><br>
+        <b>설계:</b> C단지(QR 무인 택배함 자동 배정) vs D단지(문고리 자율 협의). 인수 완료율 · 분쟁 건수 · 대여 소요 시간 비교.<br><br>
+        <b>성공 기준:</b> QR 단지 인수 완료율 ≥ 자율 단지 + 15%p 이고 분쟁 건수 ≤ 자율 단지 × 0.5
+      </div>
+      <div class="exp-metrics">
+        <div class="exp-pill">인수 완료율</div>
+        <div class="exp-pill">분쟁 건수</div>
+        <div class="exp-pill">대여 총 소요 시간</div>
+        <div class="exp-pill">사용자 만족도</div>
+      </div>
+    </div>
+
+    <div class="sec-divider"></div>
+    <div class="grid2">
+      <div class="info-box">
+        <div class="info-box-title">초기 베타 카테고리 제한 이유</div>
+        <div class="info-box-body">손상 리스크 최소화 → 보험 케이스 축적 → 고가 장비 확장 순서로 단계적 리스크 관리. 공구·소품 위주로 운영 시 파손 분쟁 확률 &lt; 3% 예상.</div>
+      </div>
+      <div class="info-box">
+        <div class="info-box-title">데이터 수집 계획</div>
+        <div class="info-box-body">앱 이벤트 로그 · 대여 트랜잭션 DB · 사진 인증 메타데이터 · 후기 텍스트(NLP) · 인터뷰 20명 (W5~6). 주차별 스프린트 리뷰로 빠른 개선.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 타임라인 ===== -->
+<div id="page-timeline" class="page">
+  <div class="container">
+    <div class="page-header">
+      <div class="page-eyebrow">Beta Roadmap</div>
+      <div class="page-title">8주 베타 로드맵</div>
+      <div class="page-desc">준비 → 런칭 → 중간 점검 → 사업화 판단까지 단계별 일정 및 주요 마일스톤</div>
+    </div>
+
+    <div class="tl">
+      <div class="tl-item">
+        <div class="tl-side"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div class="tl-body">
+          <div class="tl-week">W1–2 · 준비</div>
+          <div class="tl-title">파일럿 단지 선정 & 앱 세팅</div>
+          <div class="tl-tasks">입주민 인증 시스템 구축 · 관리사무소 MOU 체결 · 3~5개 단지 운영자 온보딩 · 초기 물건 등록 50개 목표 · 삼성화재 파트너십 계약 · 비대면 인수 인프라 (무인 택배함 QR) 설치</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-side"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div class="tl-body">
+          <div class="tl-week">W3–4 · 런칭</div>
+          <div class="tl-title">소프트 런칭 & 실험 A·B·C 시작</div>
+          <div class="tl-tasks">단지별 입주민 초대장 발송 · 첫 대여 50건 달성 목표 · 인수 방식별 UX 모니터링 · CS 채널 운영 (카카오채널) · 파손 1호 케이스 보험 접수 프로세스 검증</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-side"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div class="tl-body">
+          <div class="tl-week">W5–6 · 중간 점검</div>
+          <div class="tl-title">KPI 중간 리뷰 & 빠른 개선</div>
+          <div class="tl-tasks">재이용률 트렌드 분석 · 파손/분쟁 케이스 스터디 · 구매 전환 배너 타이밍 최적화 (실험 B 중간 결과 반영) · 사용자 인터뷰 20명 진행 · 운영 병목 개선</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-side"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div class="tl-body">
+          <div class="tl-week">W7–8 · 마무리</div>
+          <div class="tl-title">최종 데이터 수집 & 사업화 판단</div>
+          <div class="tl-tasks">KPI 최종 리포트 작성 · 실험 A·B·C 통계 유의성 검증 · 투자/확장 여부 의사결정 자료 완성 · 2차 베타(10개 단지) 또는 피봇 방향 결정 · 정식 서비스 로드맵 초안</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-side"><div class="tl-dot tl-dot-gray"></div></div>
+        <div class="tl-body">
+          <div class="tl-week">W9+ · 이후</div>
+          <div class="tl-title">정식 서비스 확장 또는 피봇</div>
+          <div class="tl-tasks">Go 조건 (3가지 동시): 재이용률 40%↑ + 파손률 5%↓ + NPS +40↑. 달성 시 → 10개 단지 2차 베타 즉시 진행. 미달성 시 → 가장 취약한 지표 원인 분석 후 서비스 구조 피봇.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-divider"></div>
+    <div class="grid3">
+      <div class="info-box">
+        <div class="info-box-title">기술 스택 권장</div>
+        <div class="info-box-body">앱: React Native (iOS/Android 동시)<br>백엔드: Node.js + PostgreSQL<br>인프라: AWS (서울 리전)<br>보험 API: 삼성화재 파트너 SDK</div>
+      </div>
+      <div class="info-box">
+        <div class="info-box-title">운영 팀 구성</div>
+        <div class="info-box-body">PM 1명 · 개발자 2명 · 디자이너 1명 · 단지별 커뮤니티 매니저 1명씩 (파트타임 가능)</div>
+      </div>
+      <div class="info-box">
+        <div class="info-box-title">예상 베타 비용</div>
+        <div class="info-box-body">개발 인프라 · 보험 세팅 · 커뮤니티 매니저 인건비 포함. 8주 기준 예상 약 1,500~2,000만원 수준.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  이웃공유 베타 테스트 플랜 v1.0 · 아파트 커뮤니티 기반 공유 서비스 · 내부 전략 자료
+</footer>
+
+<script>
+function switchPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.topbar-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showScreen(name, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('visible'));
+  document.querySelectorAll('.scr-sel-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('visible');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
